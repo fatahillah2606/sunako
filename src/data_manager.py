@@ -164,11 +164,21 @@ class UserManager:
             )
 
     # ========== update password ==========
-    def updateProfilePassword(self, new_password, userId, currentPassword):
+    def updateProfilePassword(self, current_password, new_password, retype_password, username):
         try:
             # Get all keys made by user
             keyList = []
 
+            # Verify the old password first
+            status, code, result = self.authenticate(username, current_password)
+            if code != 200:
+                return "INCORRECT_PASSWORD", 403, "Incorrect password. Please try again."
+
+            # Check if password match
+            if new_password != retype_password:
+                return "PASSWORDS_DO_NOT_MATCH", 403, "The passwords do not match, please try again."
+
+            # Now proceed to update the password
             with sqlite3.connect(self.db_path) as conn:
                 query = "SELECT * FROM keys WHERE user_id = ?"
 
@@ -176,7 +186,7 @@ class UserManager:
                 cursor = conn.cursor()
                 cursor.execute("PRAGMA foreign_keys = ON;")
 
-                cursor.execute(query, (userId,))
+                cursor.execute(query, (result["user_id"],))
                 rows = cursor.fetchall()
 
                 if rows:
@@ -187,7 +197,7 @@ class UserManager:
                         keyFromDb = binascii.unhexlify(keyFromDb)
 
                         # get valid key
-                        validKey = self.new_encryption.get_valid_key(currentPassword)
+                        validKey = self.new_encryption.get_valid_key(current_password)
 
                         # Decrypt the key
                         decryptedKey = self.new_encryption.decrypt_aes(
@@ -205,7 +215,7 @@ class UserManager:
                 # Save to database
                 cursor = conn.cursor()
                 cursor.execute("PRAGMA foreign_keys = ON;")
-                cursor.execute(query, (hashedPw, userId))
+                cursor.execute(query, (hashedPw, result["user_id"]))
                 conn.commit()
 
             # Re-encrypt the keys
@@ -222,7 +232,7 @@ class UserManager:
                         cursor = conn.cursor()
                         cursor.execute("PRAGMA foreign_keys = ON;")
                         cursor.execute(
-                            query, (encrypted_key, key_iv, eachKey["key_id"], userId)
+                            query, (encrypted_key, key_iv, eachKey["key_id"], result["user_id"])
                         )
 
                         conn.commit()

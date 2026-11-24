@@ -657,7 +657,6 @@ def whoAmI():
         "user_id": session["user_id"],
         "name": session["name"],
         "username": session["username"],
-        "key": session["key"],
     }
 
     return api_response("SUCCESS", 200, f"Hello, {session['name']}", userData, {})
@@ -783,17 +782,18 @@ def updateUserPassword():
     try:
         # data
         data = request.json
-        new_password = str(data.get("password"))
-        user_id = session["user_id"]
-        current_password = session["key"]
+        current_password = str(data.get("current_password"))
+        new_password = str(data.get("new_password"))
+        retype_password = str(data.get("retype_password"))
+        username = session["username"]
 
         # Proceed to change the password
         status, code, result = user.updateProfilePassword(
-            new_password, user_id, current_password
+            current_password, new_password, retype_password, username
         )
 
         if status == "SUCCESS":
-            session["key"] = str(data.get("password"))
+            session["key"] = retype_password
             return api_response("SUCCESS", 200, result, [], {})
 
         else:

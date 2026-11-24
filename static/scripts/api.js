@@ -18,6 +18,12 @@ function sendRequest(apiURI, data = null, methodType = "GET") {
         if (!response.ok) {
             return Promise.reject(data);
         }
+
+        // Reset session monitor countdown
+        if (typeof SessionMonitor != "undefined") {
+            SessionMonitor.reset();
+        }
+
         return data;
     });
 }

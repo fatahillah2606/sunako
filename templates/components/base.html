@@ -33,6 +33,8 @@
         {% include 'components/navbar.html' %}
 
         <!-- ========== Modals ========== -->
+
+        <!-- ========== Key Selector modal ========== -->
         <md-dialog id="key-selector-modal" class="z-50">
             <div slot="headline">Encryption Key</div>
             <form
@@ -61,13 +63,6 @@
                     label="Select a key"
                     required
                 >
-                    <md-select-option
-                        value="{{ key }}"
-                        data-context="Master key"
-                    >
-                        <div slot="headline">Master key</div>
-                    </md-select-option>
-
                     {% for key in user_keys %}
                     <md-select-option
                         value="{{ key['encryption_key'] }} "
