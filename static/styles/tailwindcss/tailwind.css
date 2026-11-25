@@ -127,6 +127,9 @@
   .left-0 {
     left: 0px;
   }
+  .left-1 {
+    left: var(--spacing);
+  }
   .left-1\/2 {
     left: calc(1 / 2 * 100%);
   }
@@ -178,6 +181,12 @@
   .mx-3 {
     margin-inline: calc(var(--spacing) * 3);
   }
+  .my-0 {
+    margin-block: 0px;
+  }
+  .my-2 {
+    margin-block: calc(var(--spacing) * 2);
+  }
   .my-2\.5 {
     margin-block: calc(var(--spacing) * 2.5);
   }
@@ -192,6 +201,9 @@
   }
   .mt-1 {
     margin-top: var(--spacing);
+  }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
   }
   .mt-2\.5 {
     margin-top: calc(var(--spacing) * 2.5);
@@ -208,11 +220,17 @@
   .mt-5\! {
     margin-top: calc(var(--spacing) * 5) !important;
   }
+  .mr-2 {
+    margin-right: calc(var(--spacing) * 2);
+  }
   .mr-2\.5 {
     margin-right: calc(var(--spacing) * 2.5);
   }
   .mr-5 {
     margin-right: calc(var(--spacing) * 5);
+  }
+  .mb-1 {
+    margin-bottom: var(--spacing);
   }
   .mb-1\.5 {
     margin-bottom: calc(var(--spacing) * 1.5);
@@ -313,6 +331,9 @@
   .max-h-52 {
     max-height: calc(var(--spacing) * 52);
   }
+  .max-h-57 {
+    max-height: calc(var(--spacing) * 57);
+  }
   .max-h-57\.5 {
     max-height: calc(var(--spacing) * 57.5);
   }
@@ -376,11 +397,18 @@
   .flex-1 {
     flex: 1;
   }
+  .flex-shrink {
+    flex-shrink: 1;
+  }
   .shrink-0 {
     flex-shrink: 0;
   }
   .shrink-0\! {
     flex-shrink: 0 !important;
+  }
+  .-translate-x-1 {
+    --tw-translate-x: calc(var(--spacing) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .-translate-x-1\/2 {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
@@ -622,6 +650,9 @@
   .px-0 {
     padding-inline: 0px;
   }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
   .px-2\.5 {
     padding-inline: calc(var(--spacing) * 2.5);
   }
@@ -634,11 +665,17 @@
   .px-6 {
     padding-inline: calc(var(--spacing) * 6);
   }
+  .py-0 {
+    padding-block: 0px;
+  }
   .py-1 {
     padding-block: var(--spacing);
   }
   .py-1\.5 {
     padding-block: calc(var(--spacing) * 1.5);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
   }
   .py-2\.5 {
     padding-block: calc(var(--spacing) * 2.5);
@@ -663,6 +700,9 @@
   }
   .pt-5 {
     padding-top: calc(var(--spacing) * 5);
+  }
+  .pr-0 {
+    padding-right: 0px;
   }
   .pr-0\! {
     padding-right: 0px !important;
@@ -718,6 +758,10 @@
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
   }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
   .text-xl\! {
     font-size: var(--text-xl) !important;
     line-height: var(--tw-leading, var(--text-xl--line-height)) !important;
@@ -728,6 +772,10 @@
   }
   .text-\[28px\]\! {
     font-size: 28px !important;
+  }
+  .leading-10 {
+    --tw-leading: calc(var(--spacing) * 10);
+    line-height: calc(var(--spacing) * 10);
   }
   .leading-10\! {
     --tw-leading: calc(var(--spacing) * 10) !important;
@@ -769,6 +817,10 @@
     --tw-tracking: var(--tracking-wide);
     letter-spacing: var(--tracking-wide);
   }
+  .tracking-wider {
+    --tw-tracking: var(--tracking-wider);
+    letter-spacing: var(--tracking-wider);
+  }
   .tracking-wider\! {
     --tw-tracking: var(--tracking-wider) !important;
     letter-spacing: var(--tracking-wider) !important;
@@ -782,8 +834,14 @@
   .whitespace-nowrap {
     white-space: nowrap;
   }
+  .text-blue-900 {
+    color: var(--color-blue-900);
+  }
   .text-blue-900\! {
     color: var(--color-blue-900) !important;
+  }
+  .text-green-900 {
+    color: var(--color-green-900);
   }
   .text-green-900\! {
     color: var(--color-green-900) !important;
@@ -824,6 +882,9 @@
   .text-md-secondary {
     color: var(--color-md-secondary);
   }
+  .text-red-900 {
+    color: var(--color-red-900);
+  }
   .text-red-900\! {
     color: var(--color-red-900) !important;
   }
@@ -838,6 +899,9 @@
   }
   .uppercase\! {
     text-transform: uppercase !important;
+  }
+  .italic {
+    font-style: italic;
   }
   .italic\! {
     font-style: italic !important;
