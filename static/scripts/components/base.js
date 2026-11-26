@@ -2,21 +2,37 @@
 const SessionMonitor = (() => {
     // add 2 seconds buffer to prevent accidentally refreshing the session
     const SESSION_TIMEOUT_MS = 5 * 60 * 1000 + 2000;
+    const STORAGE_KEY = "sunako_session_expires_at";
     let timeoutId = null;
     let expiresAt = null;
     let isActive = false;
+
+    function scheduleCheck(targetTime) {
+        clearTimeout(timeoutId);
+        expiresAt = targetTime;
+        isActive = true;
+
+        const delay = Math.max(0, expiresAt - Date.now());
+        timeoutId = setTimeout(verifySession, delay);
+    }
 
     // Verify the session
     async function verifySession() {
         try {
             const response = await fetch("/api/auth/whoami", {
                 method: "GET",
-                // credentials: "same-origin",
+                credentials: "same-origin",
             });
 
             if (response.status === 200) {
-                isActive = true;
-                resetTimer();
+                isActive = true; // Unlock the monitor once a valid session is confirmed
+
+                const stored = Number(localStorage.getItem(STORAGE_KEY));
+                if (stored && stored > Date.now()) {
+                    scheduleCheck(stored);
+                } else {
+                    resetTimer();
+                }
             } else {
                 handleExpiration();
             }
@@ -29,25 +45,39 @@ const SessionMonitor = (() => {
     function resetTimer() {
         if (!isActive) return;
 
-        clearTimeout(timeoutId);
-        expiresAt = Date.now() + SESSION_TIMEOUT_MS;
-
-        timeoutId = setTimeout(() => {
-            verifySession();
-        }, SESSION_TIMEOUT_MS);
+        const newExpiresAt = Date.now() + SESSION_TIMEOUT_MS;
+        localStorage.setItem(STORAGE_KEY, String(newExpiresAt));
+        scheduleCheck(newExpiresAt);
     }
 
     // Expiration handling
     function handleExpiration() {
         if (!isActive) return;
         isActive = false;
+        expiresAt = null;
         clearTimeout(timeoutId);
+        localStorage.removeItem(STORAGE_KEY);
 
         showAlert(
             "Session Expired",
             "Your session has timed out due to inactivity. Please log in again.",
         );
     }
+
+    // Sync timer across all open tabs
+    window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY) return;
+
+        if (!event.newValue) {
+            // Another tab detected expiration
+            handleExpiration();
+        } else {
+            const syncedExpiresAt = Number(event.newValue);
+            if (syncedExpiresAt > Date.now()) {
+                scheduleCheck(syncedExpiresAt);
+            }
+        }
+    });
 
     // Handle browser tab sleep/wake throttling
     document.addEventListener("visibilitychange", () => {

@@ -1395,8 +1395,8 @@ def savePassword():
 
             success_status.append(status)
 
-        success_count = success_status.count("success")
-        error_count = success_status.count("error")
+        success_count = success_status.count("SUCCESS")
+        error_count = len(success_status) - success_status.count("SUCCESS")
 
         if error_count == len(success_status):
             return api_response(

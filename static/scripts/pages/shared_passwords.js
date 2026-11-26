@@ -1,6 +1,8 @@
 // ========== Password manager ==========
-let selectedKeyFilters = [];
+let pwBlob;
+let pwKey;
 let allPasswords = [];
+let selectedKeyFilters = [];
 let visibleCount = 0;
 let isObserving = false;
 let animationTimeouts = [];
@@ -26,16 +28,52 @@ const accountInfoForm = document.getElementById("account_info");
 async function openAccountInfo(pwId) {
     // Save the pwId to be used later
     recentActivePasswordId = pwId;
-    const pwInfo = allPasswords.find((item) => item.password_id === pwId);
 
-    // Show the account credential into dialog
-    accountInfoForm.url.value = pwInfo.url;
-    accountInfoForm.name.value = pwInfo.name;
-    accountInfoForm.username.value = pwInfo.username;
-    accountInfoForm.password.value = pwInfo.password;
-    accountInfoForm.note.value = pwInfo.note;
+    // Get password/account info
+    try {
+        const reqData = {
+            blob: pwBlob,
+            key: pwKey,
+        };
 
-    await accountInfoDialog.show();
+        const pwData = await sendRequest(
+            "/api/encryptor/decrypt_link",
+            reqData,
+            "POST",
+        );
+
+        if (pwData.code === 200) {
+            const pwDataJsonify = JSON.parse(pwData.data);
+            const pwInfo = pwDataJsonify.find(
+                (item) => item.password_id === pwId,
+            );
+
+            // Show the account credential into dialog
+            accountInfoForm.url.value = pwInfo.url;
+            accountInfoForm.name.value = pwInfo.name;
+            accountInfoForm.username.value = pwInfo.username;
+            accountInfoForm.password.value = pwInfo.password;
+            accountInfoForm.note.value = pwInfo.note;
+
+            await accountInfoDialog.show();
+        }
+    } catch (error) {
+        if (error.code === 410) {
+            showAlert(
+                "Cannot decrypt password",
+                "The password cannot be decrypted because the link has expired. Please ask the sender to send a new link.",
+            );
+
+            return;
+        } else {
+            showAlert(
+                "Cannot decrypt password",
+                "The sharing key is missing from the URL. Please double-check the link and try again.",
+            );
+
+            return;
+        }
+    }
 }
 
 // Close account info
@@ -61,7 +99,8 @@ async function openKeySelectorOption() {
 
         // Clear any old radio selection / disable OK button
         selectKeyForm.reset();
-        confirmBtn.disabled = true;
+
+        confirmBtn ? (confirmBtn.disabled = true) : "";
 
         await selectKeyDialog.show();
 
@@ -130,23 +169,55 @@ accountInfoForm.save_btn.addEventListener("click", async (event) => {
 async function saveSelected() {
     const confirmation = await openKeySelectorOption();
     if (confirmation === "confirm") {
-        let accountInfo = [];
+        try {
+            const reqData = {
+                blob: pwBlob,
+                key: pwKey,
+            };
 
-        selectedPasswordIds.forEach((pwId) => {
-            accountInfo.push(
-                allPasswords.find((item) => item.password_id === pwId),
+            const pwData = await sendRequest(
+                "/api/encryptor/decrypt_link",
+                reqData,
+                "POST",
             );
-        });
 
-        let keyForm = new FormData(selectKeyForm);
-        keyForm = Object.fromEntries(keyForm.entries());
+            let accountInfo = [];
 
-        const data = {
-            passwords: accountInfo,
-            key: keyForm.key,
-        };
+            if (pwData.code === 200) {
+                const pwDataJsonify = JSON.parse(pwData.data);
+                selectedPasswordIds.forEach((pwId) => {
+                    accountInfo.push(
+                        pwDataJsonify.find((item) => item.password_id === pwId),
+                    );
+                });
 
-        savePasswords(data);
+                let keyForm = new FormData(selectKeyForm);
+                keyForm = Object.fromEntries(keyForm.entries());
+
+                const data = {
+                    passwords: accountInfo,
+                    key: keyForm.key,
+                };
+
+                savePasswords(data);
+            }
+        } catch (error) {
+            if (error.code === 410) {
+                showAlert(
+                    "Unable to save password",
+                    "The password cannot be decrypted because the link has expired. Please ask the sender to send a new link.",
+                );
+
+                return;
+            } else {
+                showAlert(
+                    "Unable to save password",
+                    "The sharing key is missing from the URL. Please double-check the link and try again.",
+                );
+
+                return;
+            }
+        }
     }
 }
 
@@ -178,8 +249,10 @@ document.querySelectorAll(".dialog-radio-row").forEach((row) => {
 });
 
 // Load the passwords
-function loadPasswords(passList) {
+function loadPasswords(passList, blob, key) {
     allPasswords = passList;
+    pwBlob = blob;
+    pwKey = key;
 
     renderPasswords();
     setupInfiniteScroll();

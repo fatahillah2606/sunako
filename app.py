@@ -3,7 +3,7 @@ import secrets
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
-from flask import Flask, abort, redirect, send_from_directory, session, url_for
+from flask import Flask, abort, redirect, send_from_directory, session, url_for, request
 from flask.sansio.app import timedelta
 from flask.templating import render_template
 
@@ -53,6 +53,14 @@ def check_session():
             redirect(url_for("pages.login"))
 
         session["expired"] = (current_time + timedelta(minutes=5)).isoformat()
+
+# Exclude Who Am I route from extending session
+app.config['SESSION_REFRESH_EACH_REQUEST'] = False
+
+@app.before_request
+def refresh_active_session():
+    if 'user_id' in session and request.path != '/api/auth/whoami':
+        session.modified = True
 
 
 # ========== Error handler ==========
