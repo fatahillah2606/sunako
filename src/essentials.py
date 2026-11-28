@@ -99,7 +99,6 @@ def decrypt_payload(ciphertext_b64, key):
             "expired_at": data["e"],
         }
 
-        print(decrypted_content)
         return "SUCCESS", 200, decrypted_content
 
     except Exception as err:

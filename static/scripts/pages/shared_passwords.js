@@ -43,7 +43,7 @@ async function openAccountInfo(pwId) {
         );
 
         if (pwData.code === 200) {
-            const pwDataJsonify = JSON.parse(pwData.data);
+            const pwDataJsonify = JSON.parse(pwData.data.content);
             const pwInfo = pwDataJsonify.find(
                 (item) => item.password_id === pwId,
             );
@@ -184,7 +184,7 @@ async function saveSelected() {
             let accountInfo = [];
 
             if (pwData.code === 200) {
-                const pwDataJsonify = JSON.parse(pwData.data);
+                const pwDataJsonify = JSON.parse(pwData.data.content);
                 selectedPasswordIds.forEach((pwId) => {
                     accountInfo.push(
                         pwDataJsonify.find((item) => item.password_id === pwId),
