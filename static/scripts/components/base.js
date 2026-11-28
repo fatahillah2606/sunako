@@ -1,3 +1,104 @@
+// ========== Session monitor ==========
+const SessionMonitor = (() => {
+    // add 2 seconds buffer to prevent accidentally refreshing the session
+    const SESSION_TIMEOUT_MS = 5 * 60 * 1000 + 2000;
+    const STORAGE_KEY = "sunako_session_expires_at";
+    let timeoutId = null;
+    let expiresAt = null;
+    let isActive = false;
+
+    function scheduleCheck(targetTime) {
+        clearTimeout(timeoutId);
+        expiresAt = targetTime;
+        isActive = true;
+
+        const delay = Math.max(0, expiresAt - Date.now());
+        timeoutId = setTimeout(verifySession, delay);
+    }
+
+    // Verify the session
+    async function verifySession() {
+        try {
+            const response = await fetch("/api/auth/whoami", {
+                method: "GET",
+                credentials: "same-origin",
+            });
+
+            if (response.status === 200) {
+                isActive = true; // Unlock the monitor once a valid session is confirmed
+
+                const stored = Number(localStorage.getItem(STORAGE_KEY));
+                if (stored && stored > Date.now()) {
+                    scheduleCheck(stored);
+                } else {
+                    resetTimer();
+                }
+            } else {
+                handleExpiration();
+            }
+        } catch (error) {
+            console.error("Session check failed:", error);
+        }
+    }
+
+    // Reset countdown
+    function resetTimer() {
+        if (!isActive) return;
+
+        const newExpiresAt = Date.now() + SESSION_TIMEOUT_MS;
+        localStorage.setItem(STORAGE_KEY, String(newExpiresAt));
+        scheduleCheck(newExpiresAt);
+    }
+
+    // Expiration handling
+    function handleExpiration() {
+        if (!isActive) return;
+        isActive = false;
+        expiresAt = null;
+        clearTimeout(timeoutId);
+        localStorage.removeItem(STORAGE_KEY);
+
+        showAlert(
+            "Session Expired",
+            "Your session has timed out due to inactivity. Please log in again.",
+        );
+    }
+
+    // Sync timer across all open tabs
+    window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY) return;
+
+        if (!event.newValue) {
+            // Another tab detected expiration
+            handleExpiration();
+        } else {
+            const syncedExpiresAt = Number(event.newValue);
+            if (syncedExpiresAt > Date.now()) {
+                scheduleCheck(syncedExpiresAt);
+            }
+        }
+    });
+
+    // Handle browser tab sleep/wake throttling
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && isActive && expiresAt) {
+            if (Date.now() >= expiresAt) {
+                verifySession();
+            }
+        }
+    });
+
+    return {
+        init: verifySession,
+        reset: resetTimer,
+    };
+})();
+
+// Initialize on page load
+document.addEventListener("DOMContentLoaded", () => {
+    SessionMonitor.init();
+});
+
 // ========== Encryption key modal ==========
 const keySelectorModal = document.getElementById("key-selector-modal");
 
@@ -72,21 +173,10 @@ async function checkEncryptionKey() {
         dialogContext.textContent =
             "Choose a key to authorize the current session's encryption and decryption tasks.";
     } else {
-        try {
-            const result = await sendRequest(userKeysAPI, {}, "GET");
-
-            if (result.status === "SUCCESS") {
-                const masterKey = result.data[0];
-
-                saveKeyToSession(masterKey);
-                checkEncryptionKey();
-            }
-        } catch (error) {
-            // Auto generate key for guest mode
-            const keyGenerated = await generateKey("#custom_key");
-            if (keyGenerated) {
-                setEncryptionKey(keySelectorForm.custom_key.value);
-            }
+        // Auto generate key, both for guest and logged-in user
+        const keyGenerated = await generateKey("#custom_key");
+        if (keyGenerated) {
+            setEncryptionKey(keySelectorForm.custom_key.value);
         }
     }
 }

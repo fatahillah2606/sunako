@@ -189,6 +189,12 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <p
+                                            class="md-typescale-body-small text-md-outline"
+                                        >
+                                            Current encryption uses a global
+                                            encryption key.
+                                        </p>
                                     </div>
 
                                     <!-- ========== File encryptor ========== -->
@@ -245,14 +251,14 @@
                                                                 >
                                                                     Drag and
                                                                     drop your
-                                                                    file here
+                                                                    files here
                                                                 </p>
                                                                 <span>or</span>
                                                                 <md-filled-button
                                                                     type="button"
                                                                     id="encryptor-browse-btn"
                                                                 >
-                                                                    Choose File
+                                                                    Choose files
                                                                 </md-filled-button>
                                                                 <input
                                                                     type="file"
@@ -279,72 +285,95 @@
                                                             <div
                                                                 class="flex items-center justify-start gap-2 mb-5"
                                                             >
-                                                                <md-filled-button
+                                                                <md-filled-tonal-button
                                                                     type="button"
                                                                     id="encryptor-add-more"
                                                                 >
                                                                     Add
-                                                                </md-filled-button>
-                                                                <md-outlined-button
+                                                                </md-filled-tonal-button>
+                                                                <md-text-button
                                                                     type="button"
                                                                     id="encryptor-clear-all"
                                                                 >
                                                                     Clear
-                                                                </md-outlined-button>
+                                                                </md-text-button>
                                                             </div>
                                                             <!-- Secret Key / Password -->
-                                                            <div
-                                                                class="flex flex-col gap-1.5"
+                                                            <md-outlined-select
+                                                                id="encryptor_key_selector"
+                                                                name="encryptor_key_selector"
+                                                                label="Encryption key"
+                                                                class="mb-5"
                                                             >
-                                                                <md-outlined-text-field
-                                                                    type="password"
-                                                                    id="encrypt_key"
-                                                                    name="encrypt_key"
-                                                                    label="Key / Password"
-                                                                    required
-                                                                ></md-outlined-text-field>
-                                                                <p
-                                                                    class="md-typescale-body-small text-md-outline m-0"
+                                                                <md-select-option
+                                                                    selected
+                                                                    value="current"
                                                                 >
-                                                                    Without this
-                                                                    key, the
-                                                                    file cannot
-                                                                    be
-                                                                    recovered.
-                                                                </p>
-                                                            </div>
+                                                                    <div
+                                                                        slot="headline"
+                                                                    >
+                                                                        Use
+                                                                        global
+                                                                        key
+                                                                    </div>
+                                                                </md-select-option>
+                                                                <md-select-option
+                                                                    value="manual"
+                                                                >
+                                                                    <div
+                                                                        slot="headline"
+                                                                    >
+                                                                        Manual
+                                                                    </div>
+                                                                </md-select-option>
+                                                            </md-outlined-select>
+                                                            <div
+                                                                class="hidden"
+                                                                id="encrypt-key-container"
+                                                            >
+                                                                <div
+                                                                    class="flex flex-col gap-1.5 mb-5"
+                                                                >
+                                                                    <md-outlined-text-field
+                                                                        type="password"
+                                                                        id="encrypt_key"
+                                                                        name="encrypt_key"
+                                                                        label="Key / Password"
+                                                                        supporting-text="Without this key, the file cannot be recovered."
+                                                                    ></md-outlined-text-field>
+                                                                </div>
 
-                                                            <div
-                                                                class="flex items-center justify-start gap-4 my-2.5"
-                                                                onclick="
-                                                                    showPw(
-                                                                        'encryptor_show_key',
-                                                                        [
-                                                                            'encrypt_key',
-                                                                        ],
-                                                                    )
-                                                                "
-                                                            >
-                                                                <md-checkbox
-                                                                    id="encryptor_show_key"
-                                                                    touch-target="wrapper"
-                                                                    class="m-0"
-                                                                ></md-checkbox>
-                                                                <label
-                                                                    for="encryptor_show_key"
-                                                                    class="md-typescale-body-medium text-md-on-surface m-0"
+                                                                <div
+                                                                    class="flex items-center justify-start gap-4 mb-5"
+                                                                    onclick="
+                                                                        showPw(
+                                                                            'encryptor_show_key',
+                                                                            [
+                                                                                'encrypt_key',
+                                                                            ],
+                                                                        )
+                                                                    "
                                                                 >
-                                                                    Show
-                                                                    password
-                                                                </label>
+                                                                    <md-checkbox
+                                                                        id="encryptor_show_key"
+                                                                        touch-target="wrapper"
+                                                                        class="m-0"
+                                                                    ></md-checkbox>
+                                                                    <label
+                                                                        for="encryptor_show_key"
+                                                                        class="md-typescale-body-medium text-md-on-surface m-0"
+                                                                    >
+                                                                        Show
+                                                                        password
+                                                                    </label>
+                                                                </div>
                                                             </div>
 
                                                             <!-- Encrypt file result -->
-                                                            <md-divider
-                                                                class="my-5"
-                                                            ></md-divider>
+                                                            <md-divider></md-divider>
                                                             <div
                                                                 id="encrypt-result-container"
+                                                                class="mt-5"
                                                             ></div>
 
                                                             <div
@@ -424,14 +453,14 @@
                                                                 >
                                                                     Drag and
                                                                     drop your
-                                                                    file here
+                                                                    files here
                                                                 </p>
                                                                 <span>or</span>
                                                                 <md-filled-button
                                                                     type="button"
                                                                     id="decryptor-browse-btn"
                                                                 >
-                                                                    Choose File
+                                                                    Choose files
                                                                 </md-filled-button>
                                                                 <input
                                                                     type="file"
@@ -459,67 +488,98 @@
                                                             <div
                                                                 class="flex items-center justify-start gap-2 mb-5"
                                                             >
-                                                                <md-filled-button
+                                                                <md-filled-tonal-button
                                                                     type="button"
                                                                     id="decryptor-add-more"
                                                                 >
                                                                     Add
-                                                                </md-filled-button>
-                                                                <md-outlined-button
+                                                                </md-filled-tonal-button>
+                                                                <md-text-button
                                                                     type="button"
                                                                     id="decryptor-clear-all"
                                                                 >
                                                                     Clear
-                                                                </md-outlined-button>
+                                                                </md-text-button>
                                                             </div>
                                                             <!-- Secret Key / Password -->
-                                                            <div
-                                                                class="flex flex-col gap-1.5"
+                                                            <md-outlined-select
+                                                                id="decryptor_key_selector"
+                                                                name="decryptor_key_selector"
+                                                                label="Encryption key"
+                                                                class="mb-5"
                                                             >
-                                                                <md-outlined-text-field
-                                                                    type="password"
-                                                                    id="decrypt_key"
-                                                                    name="decrypt_key"
-                                                                    label="Key / Password"
-                                                                    required
-                                                                ></md-outlined-text-field>
-                                                            </div>
-
-                                                            <div
-                                                                class="flex items-center justify-start gap-4 my-2.5"
-                                                                onclick="
-                                                                    showPw(
-                                                                        'decryptor_show_key',
-                                                                        [
-                                                                            'decrypt_key',
-                                                                        ],
-                                                                    )
-                                                                "
-                                                            >
-                                                                <md-checkbox
-                                                                    id="decryptor_show_key"
-                                                                    touch-target="wrapper"
-                                                                    class="m-0"
-                                                                ></md-checkbox>
-                                                                <label
-                                                                    for="decryptor_show_key"
-                                                                    class="md-typescale-body-medium text-md-on-surface m-0"
+                                                                <md-select-option
+                                                                    selected
+                                                                    value="current"
                                                                 >
-                                                                    Show
-                                                                    password
-                                                                </label>
+                                                                    <div
+                                                                        slot="headline"
+                                                                    >
+                                                                        Use
+                                                                        global
+                                                                        key
+                                                                    </div>
+                                                                </md-select-option>
+                                                                <md-select-option
+                                                                    value="manual"
+                                                                >
+                                                                    <div
+                                                                        slot="headline"
+                                                                    >
+                                                                        Manual
+                                                                    </div>
+                                                                </md-select-option>
+                                                            </md-outlined-select>
+                                                            <div
+                                                                class="hidden"
+                                                                id="decrypt-key-container"
+                                                            >
+                                                                <div
+                                                                    class="flex flex-col gap-1.5 mb-5"
+                                                                >
+                                                                    <md-outlined-text-field
+                                                                        type="password"
+                                                                        id="decrypt_key"
+                                                                        name="decrypt_key"
+                                                                        label="Key / Password"
+                                                                    ></md-outlined-text-field>
+                                                                </div>
+
+                                                                <div
+                                                                    class="flex items-center justify-start gap-4 my-2.5 mb-5"
+                                                                    onclick="
+                                                                        showPw(
+                                                                            'decryptor_show_key',
+                                                                            [
+                                                                                'decrypt_key',
+                                                                            ],
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    <md-checkbox
+                                                                        id="decryptor_show_key"
+                                                                        touch-target="wrapper"
+                                                                        class="m-0"
+                                                                    ></md-checkbox>
+                                                                    <label
+                                                                        for="decryptor_show_key"
+                                                                        class="md-typescale-body-medium text-md-on-surface m-0"
+                                                                    >
+                                                                        Show
+                                                                        password
+                                                                    </label>
+                                                                </div>
                                                             </div>
 
                                                             <!-- Decrypt file result -->
-                                                            <md-divider
-                                                                class="my-5"
-                                                            ></md-divider>
+                                                            <md-divider></md-divider>
                                                             <div
                                                                 id="decrypt-result-container"
+                                                                class="mt-5"
                                                             ></div>
 
                                                             <div
-                                                                class="pt-2 flex items-center justify-end gap-2"
+                                                                class="pt-5 flex items-center justify-end gap-2"
                                                             >
                                                                 <md-filled-button
                                                                     type="submit"
@@ -655,14 +715,19 @@
                                                 </label>
                                             </div>
 
-                                            <md-filled-tonal-button
-                                                type="submit"
+                                            <p
+                                                class="md-typescale-body-small text-md-outline"
                                             >
+                                                Encrypted passwords will use a
+                                                global encryption key.
+                                            </p>
+
+                                            <md-filled-button type="submit">
                                                 Generate
                                                 <md-icon slot="icon">
                                                     wand_stars
                                                 </md-icon>
-                                            </md-filled-tonal-button>
+                                            </md-filled-button>
                                         </form>
                                     </div>
                                 </div>
@@ -1220,7 +1285,7 @@
                                                         type="button"
                                                         id="reveal-secret-browse-btn"
                                                     >
-                                                        Choose File
+                                                        Choose a file
                                                     </md-filled-button>
                                                     <input
                                                         type="file"
@@ -1357,10 +1422,10 @@
             </md-filled-text-field>
 
             <div class="col-span-2">
-                <md-filled-tonal-button type="button" id="regenerate_btn">
+                <md-filled-button type="button" id="regenerate_btn">
                     Generate
                     <md-icon slot="icon">link_2</md-icon>
-                </md-filled-tonal-button>
+                </md-filled-button>
             </div>
 
             <div class="col-span-2">

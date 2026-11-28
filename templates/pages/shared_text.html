@@ -6,7 +6,9 @@
 <!-- Section -->
 {% block section %}
 <section class="main-section">
-    <div class="bg-md-background md:rounded-4xl overflow-auto p-5 pt-0 h-full">
+    <div
+        class="bg-md-background md:rounded-4xl overflow-auto p-5 pt-0 md:pt-5 h-full"
+    >
         <div class="flex justify-center animate-showup">
             <div class="w-full max-w-2xl">
                 <!-- Heading -->
@@ -35,24 +37,30 @@
                 </div>
 
                 <!-- ========== Quote if link expired ========== -->
-                <blockquote
-                    class="flex items-start bg-md-error-container rounded-2xl w-full m-0 p-5 gap-2.5 animate-showup hidden"
+                <figure
+                    class="flex flex-col gap-3 bg-md-surface-container-high border-l-4 border-md-primary rounded-r-2xl rounded-l-sm w-full m-0 p-6 animate-showup hidden"
                     id="expired-quote"
                 >
-                    <md-icon
-                        class="material-icon-fill text-md-on-error-container shrink-0"
+                    <div class="flex items-start gap-3">
+                        <md-icon class="text-md-primary shrink-0 mt-0.5">
+                            format_quote
+                        </md-icon>
+                        <blockquote class="m-0">
+                            <p
+                                class="md-typescale-body-large text-md-on-surface font-google-sans-italic italic! m-0 leading-relaxed"
+                            >
+                                "The 5-minute window has closed, and the shared
+                                payload has been cleared."
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <figcaption
+                        class="md-typescale-label-medium text-md-on-surface-variant pl-9"
                     >
-                        warning
-                    </md-icon>
-                    <p
-                        class="md-typescale-body-large text-md-on-error-container font-google-sans-italic italic! font-semibold! m-0"
-                    >
-                        "The transmission has faded. The 5-minute security
-                        window has passed, and the cryptographic payload has
-                        been completely cleared. We should head back to the
-                        workstation and regenerate the link if needed."
-                    </p>
-                </blockquote>
+                        — Shiroko
+                    </figcaption>
+                </figure>
 
                 <!-- ========== Decrypted text ========== -->
                 <div
@@ -106,6 +114,97 @@
     const decryptContainer = document.getElementById("decrypt-container");
     const decryptResult = document.getElementById("decrypt-result");
 
+    // ========== Expiration monitor ==========
+    const ShareExpirationMonitor = (() => {
+        const key = window.location.hash.substring(1);
+        const blob = "{{ blob }}";
+
+        const BUFFER_MS = 1000; // 1-second buffer so the server expires it first
+        let timeoutId = null;
+        let expiresAtMs = null;
+        let isActive = false;
+
+        async function checkExpiration() {
+            try {
+                data = {
+                    blob: blob,
+                    key: key,
+                };
+
+                const response = await fetch("/api/encryptor/decrypt_link", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data),
+                    credentials: "same-origin",
+                });
+
+                if (response.status === 200) {
+                    const data = await response.json();
+                    const content = data.data;
+
+                    // Convert Python's Unix timestamp (seconds) to JS milliseconds
+                    if (content.expired_at) {
+                        expiresAtMs = content.expired_at * 1000 + BUFFER_MS;
+                        const remainingMs = expiresAtMs - Date.now();
+
+                        if (remainingMs <= 0) {
+                            handleExpiration();
+                            return;
+                        }
+
+                        isActive = true;
+                        clearTimeout(timeoutId);
+                        timeoutId = setTimeout(checkExpiration, remainingMs);
+                    }
+                } else {
+                    handleExpiration();
+                }
+            } catch (error) {
+                console.error("Expiration check failed:", error);
+            }
+        }
+
+        // Expiration handling
+        function handleExpiration() {
+            if (!isActive && !expiresAtMs) return;
+            isActive = false;
+            expiresAtMs = null;
+            clearTimeout(timeoutId);
+
+            // Clear and hide decrypted text container
+            decryptResult.value = "";
+            decryptContainer.classList.add("hidden");
+
+            // Show expiration quote
+            expiredQuote.querySelector("p").textContent =
+                "The 5-minute window has closed, and the shared payload has been cleared.";
+            expiredQuote.classList.remove("hidden");
+
+            // Show dialog
+            showAlert(
+                "Link Expired",
+                "The link has expired. Please ask the sender to provide a new link.",
+            );
+        }
+
+        // Catch up immediately if the tab was sleeping or inactive
+        document.addEventListener("visibilitychange", () => {
+            if (
+                document.visibilityState === "visible" &&
+                isActive &&
+                expiresAtMs
+            ) {
+                if (Date.now() >= expiresAtMs) {
+                    checkExpiration();
+                }
+            }
+        });
+
+        return {
+            init: checkExpiration,
+        };
+    })();
+
     window.addEventListener("DOMContentLoaded", async () => {
         // Extract the key from the hash fragment (#)
         const key = window.location.hash.substring(1);
@@ -114,7 +213,7 @@
         if (!key) {
             decryptProgress.classList.add("hidden");
             expiredQuote.querySelector("p").textContent =
-                "The transmission is fractured. The cryptographic structure doesn't align, meaning the payload or the key has been corrupted. We shouldn't trust this link—let's return to the workspace and verify the source.";
+                "The transmission is fractured. The cryptographic structure doesn't align, meaning the payload or the key has been corrupted. We shouldn't trust this link";
 
             expiredQuote.classList.remove("hidden");
 
@@ -140,7 +239,7 @@
             );
 
             if (result.code === 200) {
-                decryptResult.value = result.data;
+                decryptResult.value = result.data.content;
                 decryptContainer.classList.remove("hidden");
 
                 // Remove unnecessary element
@@ -152,16 +251,19 @@
 
             if (error.code === 410) {
                 expiredQuote.querySelector("p").textContent =
-                    "The transmission has faded. The 5-minute security window has passed, and the cryptographic payload has been completely cleared. We should head back to the workstation and regenerate the link if needed.";
+                    "The 5-minute window has closed, and the shared payload has been cleared.";
 
                 expiredQuote.classList.remove("hidden");
             } else {
                 expiredQuote.querySelector("p").textContent =
-                    "The transmission is fractured. The cryptographic structure doesn't align, meaning the payload or the key has been corrupted. We shouldn't trust this link—let's return to the workspace and verify the source.";
+                    "The transmission is fractured. The cryptographic structure doesn't align, meaning the payload or the key has been corrupted. We shouldn't trust this link";
 
                 expiredQuote.classList.remove("hidden");
             }
         }
+
+        // Init expiration monitor
+        ShareExpirationMonitor.init();
     });
 </script>
 {% endblock %}

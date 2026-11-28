@@ -33,18 +33,20 @@
         {% include 'components/navbar.html' %}
 
         <!-- ========== Modals ========== -->
+
+        <!-- ========== Key Selector modal ========== -->
         <md-dialog id="key-selector-modal" class="z-50">
-            <div slot="headline">Encryption Key</div>
+            <div slot="headline">Global Encryption Key</div>
             <form
                 slot="content"
-                class="grid grid-cols-1 gap-2.5"
+                class="grid grid-cols-1 gap-4"
                 id="key-selector"
                 name="key-selector"
                 method=""
             >
                 <!-- Context -->
                 <p
-                    class="md-typescale-body-medium text-md-on-surface"
+                    class="md-typescale-body-medium text-md-on-surface m-0"
                     id="dialog-context"
                 >
                     No active encryption key detected. Please provide a key to
@@ -61,13 +63,6 @@
                     label="Select a key"
                     required
                 >
-                    <md-select-option
-                        value="{{ key }}"
-                        data-context="Master key"
-                    >
-                        <div slot="headline">Master key</div>
-                    </md-select-option>
-
                     {% for key in user_keys %}
                     <md-select-option
                         value="{{ key['encryption_key'] }} "
@@ -103,7 +98,7 @@
 
                 {% if 'username' not in session %}
                 <!-- Context -->
-                <p class="md-typescale-body-medium text-md-on-surface">
+                <p class="md-typescale-body-medium text-md-on-surface m-0">
                     <b>Notice:</b> In Guest Mode, this key is temporary and will
                     not be stored. Ensure you save it elsewhere if you plan to
                     decrypt this data later.

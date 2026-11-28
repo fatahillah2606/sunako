@@ -32,7 +32,7 @@
                             onclick="
                                 formDialog(
                                     'name',
-                                    'Change your name',
+                                    'Change name',
                                     'Your name',
                                     'text',
                                 )
@@ -62,7 +62,7 @@
                             onclick="
                                 formDialog(
                                     'username',
-                                    'Change your username',
+                                    'Change username',
                                     'Username',
                                     'text',
                                 )
@@ -87,14 +87,7 @@
 
                         <div
                             class="relative py-2.5 px-5 bg-md-surface-container rounded-md flex items-center gap-5 cursor-pointer"
-                            onclick="
-                                formDialog(
-                                    'password',
-                                    'Change your password',
-                                    'Password',
-                                    'password',
-                                )
-                            "
+                            onclick="passwordDialog()"
                         >
                             <md-icon class="text-md-on-surface">
                                 password
@@ -240,6 +233,7 @@
 {% block modals %}
 <!-- ========== Modal for edit account ========== -->
 <md-dialog id="edit-account-modal">
+    <md-icon slot="icon" class="material-icon-fill">person</md-icon>
     <div slot="headline">Headline</div>
 
     <!-- Modal content -->
@@ -259,30 +253,102 @@
                 required
             >
             </md-filled-text-field>
+        </div>
+    </form>
 
-            <!-- For password only -->
+    <!-- Modal action -->
+    <div slot="actions">
+        <md-text-button form="edit_account_form" type="reset">
+            Cancel
+        </md-text-button>
+        <md-filled-button
+            form="edit_account_form"
+            type="submit"
+            id="save_changes"
+            class="relative overflow-hidden"
+        >
+            Save
+            <div class="button-progress-indicator hidden!">
+                <md-circular-progress indeterminate></md-circular-progress>
+            </div>
+        </md-filled-button>
+    </div>
+</md-dialog>
+
+<!-- ========== Modal for edit password ========== -->
+<md-dialog id="edit-password-modal">
+    <md-icon slot="icon" class="material-icon-fill">key_vertical</md-icon>
+    <div slot="headline">Change password</div>
+
+    <!-- Modal content -->
+    <form
+        slot="content"
+        id="edit_password_form"
+        name="edit_password_form"
+        method="post"
+    >
+        <div class="grid grid-cols-2 gap-4">
+            <!-- Current Password -->
             <md-filled-text-field
-                name="retype_password"
-                id="retype_password"
-                class="col-span-2 hidden"
+                value=""
+                name="current_password"
+                id="current_password"
+                label="Current password"
                 type="password"
-                placeholder="Retype password"
-                disabled
+                autocomplete="current-password"
+                class="col-span-2"
+                required
             >
             </md-filled-text-field>
 
+            <!-- M3 Divider & Section Header -->
+            <div class="col-span-2 flex flex-col gap-3 mt-1">
+                <md-divider></md-divider>
+                <span
+                    class="md-typescale-label-large text-md-on-surface-variant"
+                >
+                    New password
+                </span>
+            </div>
+
+            <!-- New Password Fields -->
+            <md-filled-text-field
+                name="new_password"
+                id="new_password"
+                label="New password"
+                type="password"
+                autocomplete="new-password"
+                class="col-span-2"
+                required
+            >
+            </md-filled-text-field>
+
+            <md-filled-text-field
+                name="retype_password"
+                id="retype_password"
+                label="Confirm new password"
+                type="password"
+                autocomplete="new-password"
+                class="col-span-2"
+                required
+            >
+            </md-filled-text-field>
+
+            <!-- Show Password Toggle -->
             <div
-                class="col-span-2 flex items-center justify-start gap-4 my-2.5 hidden"
+                class="col-span-2 flex items-center justify-start gap-4 my-2.5"
                 onclick="
-                    showPw('show_password', ['edit_account', 'retype_password'])
+                    showPw('show_password', [
+                        'current_password',
+                        'new_password',
+                        'retype_password',
+                    ])
                 "
-                id="show_password_container"
             >
                 <md-checkbox
                     id="show_password"
                     touch-target="wrapper"
                     class="m-0"
-                    disabled
                 ></md-checkbox>
                 <label
                     for="show_password"
@@ -294,13 +360,13 @@
         </div>
     </form>
 
-    <!-- Modal action -->
+    <!-- Modal actions -->
     <div slot="actions">
-        <md-text-button form="edit_account_form" type="reset">
+        <md-text-button form="edit_password_form" type="reset">
             Cancel
         </md-text-button>
         <md-filled-button
-            form="edit_account_form"
+            form="edit_password_form"
             type="submit"
             id="save_changes"
             class="relative overflow-hidden"
@@ -338,7 +404,7 @@
                     <p>Drag and drop your file here</p>
                     <span>or</span>
                     <md-filled-button type="button" id="browse-btn">
-                        Choose File
+                        Choose a file
                     </md-filled-button>
                     <input
                         type="file"

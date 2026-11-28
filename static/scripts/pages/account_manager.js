@@ -7,23 +7,23 @@ let userdata;
 const whoami = "/api/auth/whoami";
 const accountDeletionAPI = "/api/account/delete";
 
-// Dialog
+// Reset support text
+function resetSupportText(elements) {
+    elements.forEach((element) => {
+        hideSupportText(element);
+    });
+}
+
+// ========== Form dialog ==========
 const dialogElm = document.getElementById("edit-account-modal");
 const dialogForm = document.getElementById("edit_account_form");
-const progressIndicator = document.querySelector(".button-progress-indicator");
+const formBtnProgress = dialogElm.querySelector(".button-progress-indicator");
 
-const showPasswordContainer = document.getElementById(
-    "show_password_container",
-);
-
-// ========== Biodata ==========
-// Form dialog
 async function formDialog(name, headline, label, type) {
     // Reset everything first when opening dialog
     dialogForm.reset();
     dialogForm.save_changes.disabled = true;
     hideSupportText(dialogForm.edit_account);
-    hideSupportText(dialogForm.retype_password);
 
     // Prepare for opening the dialog
     dialogElm.querySelector('[slot="headline"]').innerText = headline;
@@ -33,34 +33,16 @@ async function formDialog(name, headline, label, type) {
     dialogForm.edit_account.placeholder = label;
     dialogForm.edit_account.type = type;
 
-    // For password
-    if (name === "password") {
-        // Set value of field
-        dialogForm.edit_account.value = "";
-
-        // Enable required element
-        dialogForm.retype_password.classList.remove("hidden");
-        showPasswordContainer.classList.remove("hidden");
-        dialogForm.retype_password.disabled = false;
-        dialogForm.show_password.disabled = false;
-    } else {
-        // Set value of field
-        dialogForm.edit_account.value =
-            name === "name" ? userdata.name : userdata.username;
-
-        // Disable unecessary element
-        dialogForm.retype_password.classList.add("hidden");
-        showPasswordContainer.classList.add("hidden");
-        dialogForm.retype_password.disabled = true;
-        dialogForm.show_password.disabled = true;
-    }
+    // Set value of field
+    dialogForm.edit_account.value =
+        name === "name" ? userdata.name : userdata.username;
 
     // Show the dialog
     loadRequired();
     await dialogElm.show();
 }
 
-async function closeDialog() {
+async function closeFormDialog() {
     await dialogElm.close();
 }
 
@@ -68,13 +50,13 @@ async function closeDialog() {
 dialogForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    if (progressIndicator.classList.contains("hidden!")) {
-        progressIndicator.classList.remove("hidden!");
+    if (formBtnProgress.classList.contains("hidden!")) {
+        formBtnProgress.classList.remove("hidden!");
 
         changeBio(dialogForm);
     }
 });
-dialogElm.onreset = closeDialog;
+dialogElm.onreset = closeFormDialog;
 
 // Change bio
 async function changeBio(theForm) {
@@ -83,27 +65,8 @@ async function changeBio(theForm) {
         try {
             let formData = new FormData(theForm);
 
-            // Set the route based on what name field is.
             let accountUpdateAPI = "/api/account/update";
             let requestMethod = "PATCH";
-
-            if (theForm.edit_account.name === "password") {
-                accountUpdateAPI = "/api/account/change-password";
-                requestMethod = "PUT";
-
-                // Check the password
-                if (
-                    dialogForm.edit_account.value !==
-                    dialogForm.retype_password.value
-                ) {
-                    progressIndicator.classList.add("hidden!");
-                    showSupportText(
-                        dialogForm.retype_password,
-                        "The password does not match. Please try again.",
-                    );
-                    return;
-                }
-            }
 
             formData = Object.fromEntries(formData.entries());
 
@@ -123,23 +86,114 @@ async function changeBio(theForm) {
                     username.textContent = userdata.username;
                 }
 
-                progressIndicator.classList.add("hidden!");
+                formBtnProgress.classList.add("hidden!");
                 dialogForm.save_changes.disabled = true;
 
-                closeDialog();
+                closeFormDialog();
                 showSnackbar(result.message);
             }
         } catch (error) {
-            progressIndicator.classList.add("hidden!");
+            formBtnProgress.classList.add("hidden!");
 
             if (error.code && error.code !== 500) {
                 showSupportText(dialogForm.edit_account, error.message);
+            } else {
+                showAlert(
+                    "Unable to edit profile information",
+                    "A system issue has occurred. Check the console for more information.",
+                );
+                console.error(error.message);
             }
         }
     } else {
-        progressIndicator.classList.add("hidden!");
+        formBtnProgress.classList.add("hidden!");
         showAlert(
             "Unable to edit profile information",
+            "Your session has expired. Please log in again.",
+        );
+    }
+}
+
+// ========== Password dialog ==========
+const pwDialogElm = document.getElementById("edit-password-modal");
+const pwDialogForm = document.getElementById("edit_password_form");
+const pwBtnProgress = pwDialogElm.querySelector(".button-progress-indicator");
+const pwFields = pwDialogForm.querySelectorAll("md-filled-text-field");
+
+async function passwordDialog() {
+    // Reset everything first when opening dialog
+    pwDialogForm.reset();
+    pwDialogForm.save_changes.disabled = true;
+
+    resetSupportText(pwFields);
+
+    // Show the dialog
+    loadRequired();
+    await pwDialogElm.show();
+}
+
+async function closePwDialog() {
+    await pwDialogElm.close();
+}
+
+// Dialog action button
+pwDialogForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (pwBtnProgress.classList.contains("hidden!")) {
+        pwBtnProgress.classList.remove("hidden!");
+    }
+
+    resetSupportText(pwFields);
+    changePw(pwDialogForm);
+});
+pwDialogElm.onreset = closePwDialog;
+
+// Change password
+async function changePw(theForm) {
+    const available = await checkSession();
+
+    if (available) {
+        try {
+            let formData = new FormData(theForm);
+            let passwordUpdateAPI = "/api/account/change-password";
+            let requestMethod = "PUT";
+
+            formData = Object.fromEntries(formData.entries());
+
+            // Send request
+            const result = await sendRequest(
+                passwordUpdateAPI,
+                formData,
+                requestMethod,
+            );
+
+            if (result.code === 200) {
+                pwBtnProgress.classList.add("hidden!");
+                pwDialogForm.save_changes.disabled = true;
+
+                closePwDialog();
+                showSnackbar(result.message);
+            }
+        } catch (error) {
+            pwBtnProgress.classList.add("hidden!");
+
+            if (error.status === "INCORRECT_PASSWORD") {
+                showSupportText(pwDialogForm.current_password, error.message);
+            } else if (error.status === "PASSWORDS_DO_NOT_MATCH") {
+                showSupportText(pwDialogForm.retype_password, error.message);
+            } else {
+                showAlert(
+                    "Unable to change password",
+                    "A system issue has occurred. Check the console for more information.",
+                );
+                console.error(error.message);
+            }
+        }
+    } else {
+        pwBtnProgress.classList.add("hidden!");
+        showAlert(
+            "Unable to change password",
             "Your session has expired. Please log in again.",
         );
     }
@@ -610,10 +664,17 @@ loadUserData();
 
 // for enable/disable submit btn
 function loadRequired() {
-    const targetField = document.querySelectorAll(
+    // Biodata
+    const dialogFields = document.querySelectorAll(
         "#edit_account_form md-filled-text-field:not([disabled])",
     );
     const submitBtn = dialogForm.save_changes;
+    requireAllFields(dialogFields, submitBtn);
 
-    requireAllFields(targetField, submitBtn);
+    // Password
+    const pwDialogFields = document.querySelectorAll(
+        "#edit_password_form md-filled-text-field:not([disabled])",
+    );
+    const pwSubmitBtn = pwDialogForm.save_changes;
+    requireAllFields(pwDialogFields, pwSubmitBtn);
 }

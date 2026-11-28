@@ -2,8 +2,9 @@ import os
 import secrets
 from datetime import datetime, timezone
 
+from colorama import Fore, Style
 from dotenv import load_dotenv
-from flask import Flask, abort, redirect, send_from_directory, session, url_for
+from flask import Flask, abort, redirect, request, send_from_directory, session, url_for
 from flask.sansio.app import timedelta
 from flask.templating import render_template
 
@@ -12,13 +13,11 @@ from routes.pages import pages_route
 from src.data_manager import UserManager
 from src.db_manager import initialize_db
 
-from colorama import Fore, Style
-
 load_dotenv()
 
 
 SESSION_KEY = secrets.token_hex()
-# SESSION_KEY = os.getenv("SESSION_KEY") # for development, to prevent logged out when restarting
+# SESSION_KEY = os.getenv("SESSION_KEY")  # for development, to prevent logged out when restarting
 
 
 # ========== Check db ==========
@@ -53,6 +52,16 @@ def check_session():
             redirect(url_for("pages.login"))
 
         session["expired"] = (current_time + timedelta(minutes=5)).isoformat()
+
+
+# Exclude Who Am I route from extending session
+app.config["SESSION_REFRESH_EACH_REQUEST"] = False
+
+
+@app.before_request
+def refresh_active_session():
+    if "user_id" in session and request.path != "/api/auth/whoami":
+        session.modified = True
 
 
 # ========== Error handler ==========

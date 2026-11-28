@@ -601,22 +601,42 @@ function renderPasswords() {
     const filtered = getFilteredPasswords();
     if (allPasswords.length === 0) {
         pwList.innerHTML = `
-                <blockquote class="flex items-start bg-md-tertiary-container rounded-2xl w-full m-0 p-5 gap-2.5 animate-showup">
-                    <md-icon class="material-icon-fill text-md-on-tertiary-container shrink-0">info</md-icon>
-                    <p class="md-typescale-body-large text-md-on-tertiary-container font-google-sans-italic italic! font-semibold! m-0">
-                        "The vault is empty. No passwords have been recorded yet. We should secure your first account before we move out."
-                    </p>
-                </blockquote>
+                <figure class="flex flex-col gap-3 bg-md-surface-container-high border-l-4 border-md-primary rounded-r-2xl rounded-l-sm w-full m-0 p-6 animate-showup">
+                    <div class="flex items-start gap-3">
+                        <md-icon class="text-md-primary shrink-0 mt-0.5">
+                            format_quote
+                        </md-icon>
+                        <blockquote class="m-0">
+                            <p class="md-typescale-body-large text-md-on-surface font-google-sans-italic italic! m-0 leading-relaxed">
+                                "The vault is empty. No passwords have been recorded yet. We should secure your first account before we move out."
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <figcaption class="md-typescale-label-medium text-md-on-surface-variant pl-9">
+                        — Shiroko
+                    </figcaption>
+                </figure>
             `;
         return;
     } else if (filtered.length === 0) {
         pwList.innerHTML = `
-                <blockquote class="flex items-start bg-md-tertiary-container rounded-2xl w-full m-0 p-5 gap-2.5 animate-showup">
-                    <md-icon class="material-icon-fill text-md-on-tertiary-container shrink-0">info</md-icon>
-                    <p class="md-typescale-body-large text-md-on-tertiary-container font-google-sans-italic italic! font-semibold! m-0">
-                        "Nothing matches our coordinates. I can't find that specific password in the current logs. Try adjusting the filter."
-                    </p>
-                </blockquote>
+                <figure class="flex flex-col gap-3 bg-md-surface-container-high border-l-4 border-md-primary rounded-r-2xl rounded-l-sm w-full m-0 p-6 animate-showup">
+                    <div class="flex items-start gap-3">
+                        <md-icon class="text-md-primary shrink-0 mt-0.5">
+                            format_quote
+                        </md-icon>
+                        <blockquote class="m-0">
+                            <p class="md-typescale-body-large text-md-on-surface font-google-sans-italic italic! m-0 leading-relaxed">
+                                "Nothing matches our coordinates. I can't find that specific password in the current logs. Try adjusting the filter."
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <figcaption class="md-typescale-label-medium text-md-on-surface-variant pl-9">
+                        — Shiroko
+                    </figcaption>
+                </figure>
             `;
         return;
     }

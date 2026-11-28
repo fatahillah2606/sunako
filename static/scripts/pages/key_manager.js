@@ -384,22 +384,42 @@ function renderKeys() {
 
     if (allKeys.length === 0) {
         keyList.innerHTML = `
-                <blockquote class="flex items-start bg-md-tertiary-container rounded-2xl w-full m-0 p-5 gap-2.5 animate-showup">
-                    <md-icon class="material-icon-fill text-md-on-tertiary-container shrink-0">info</md-icon>
-                    <p class="md-typescale-body-large text-md-on-tertiary-container font-google-sans-italic italic! font-semibold! m-0">
-                        "The gateway is locked. No encryption keys have been established here yet. Let's register a new key first."
-                    </p>
-                </blockquote>
+                <figure class="flex flex-col gap-3 bg-md-surface-container-high border-l-4 border-md-primary rounded-r-2xl rounded-l-sm w-full m-0 p-6 animate-showup">
+                    <div class="flex items-start gap-3">
+                        <md-icon class="text-md-primary shrink-0 mt-0.5">
+                            format_quote
+                        </md-icon>
+                        <blockquote class="m-0">
+                            <p class="md-typescale-body-large text-md-on-surface font-google-sans-italic italic! m-0 leading-relaxed">
+                                "The gateway is locked. No encryption keys have been established here yet. Let's register a new key first."
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <figcaption class="md-typescale-label-medium text-md-on-surface-variant pl-9">
+                        — Shiroko
+                    </figcaption>
+                </figure>
             `;
         return;
     } else if (filtered.length === 0) {
         keyList.innerHTML = `
-                <blockquote class="flex items-start bg-md-tertiary-container rounded-2xl w-full m-0 p-5 gap-2.5 animate-showup">
-                    <md-icon class="material-icon-fill text-md-on-tertiary-container shrink-0">info</md-icon>
-                    <p class="md-typescale-body-large text-md-on-tertiary-container font-google-sans-italic italic! font-semibold! m-0">
-                        "Search returned zero results. No keys match that name. Check the spelling or typos, precision is key"
-                    </p>
-                </blockquote>
+                <figure class="flex flex-col gap-3 bg-md-surface-container-high border-l-4 border-md-primary rounded-r-2xl rounded-l-sm w-full m-0 p-6 animate-showup">
+                    <div class="flex items-start gap-3">
+                        <md-icon class="text-md-primary shrink-0 mt-0.5">
+                            format_quote
+                        </md-icon>
+                        <blockquote class="m-0">
+                            <p class="md-typescale-body-large text-md-on-surface font-google-sans-italic italic! m-0 leading-relaxed">
+                                "Search returned zero results. No keys match that name. Check the spelling or typos, precision is key"
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <figcaption class="md-typescale-label-medium text-md-on-surface-variant pl-9">
+                        — Shiroko
+                    </figcaption>
+                </figure>
             `;
         return;
     }

@@ -657,7 +657,6 @@ def whoAmI():
         "user_id": session["user_id"],
         "name": session["name"],
         "username": session["username"],
-        "key": session["key"],
     }
 
     return api_response("SUCCESS", 200, f"Hello, {session['name']}", userData, {})
@@ -783,17 +782,18 @@ def updateUserPassword():
     try:
         # data
         data = request.json
-        new_password = str(data.get("password"))
-        user_id = session["user_id"]
-        current_password = session["key"]
+        current_password = str(data.get("current_password"))
+        new_password = str(data.get("new_password"))
+        retype_password = str(data.get("retype_password"))
+        username = session["username"]
 
         # Proceed to change the password
         status, code, result = user.updateProfilePassword(
-            new_password, user_id, current_password
+            current_password, new_password, retype_password, username
         )
 
         if status == "SUCCESS":
-            session["key"] = str(data.get("password"))
+            session["key"] = retype_password
             return api_response("SUCCESS", 200, result, [], {})
 
         else:
@@ -967,9 +967,7 @@ def exportData():
 
             # Serialize data for support Excel and Browser
             for pw in allUserPw:
-                service_url = (
-                    pw["url"] if pw["url"] else "https://from.sunako.app/"
-                )
+                service_url = pw["url"] if pw["url"] else "https://from.sunako.app/"
                 service_notes = pw["note"] if pw["note"] else ""
 
                 dataSheet.append(
@@ -1395,8 +1393,8 @@ def savePassword():
 
             success_status.append(status)
 
-        success_count = success_status.count("success")
-        error_count = success_status.count("error")
+        success_count = success_status.count("SUCCESS")
+        error_count = len(success_status) - success_status.count("SUCCESS")
 
         if error_count == len(success_status):
             return api_response(
@@ -1604,9 +1602,7 @@ def exportPassword():
 
             # Serialize data for support Excel and Browser
             for pw in passwordList:
-                service_url = (
-                    pw["url"] if pw["url"] else "https://from.sunako.app/"
-                )
+                service_url = pw["url"] if pw["url"] else "https://from.sunako.app/"
                 service_notes = pw["note"] if pw["note"] else ""
 
                 dataSheet.append(

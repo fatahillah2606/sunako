@@ -29,11 +29,6 @@
     <!-- Home -->
     {{ rail_items('Home', 'home', url_for('pages.home'), active_page, 'home') }}
 
-    <!-- Account manager -->
-    {{ rail_items('You' if 'username' in session else 'Account',
-    'account_circle', url_for('pages.account_manager'), active_page,
-    'account_manager') }}
-
     <!-- For logged-in only user -->
     {% if 'username' in session %}
 
@@ -51,4 +46,9 @@
     <!-- Tools -->
     {{ rail_items('Tools', 'handyman', url_for('pages.encryption_tools'),
     active_page, 'tools') }}
+
+    <!-- Account manager -->
+    {{ rail_items('You' if 'username' in session else 'Account',
+    'account_circle', url_for('pages.account_manager'), active_page,
+    'account_manager') }}
 </nav>

@@ -92,10 +92,14 @@ def decrypt_payload(ciphertext_b64, key):
 
         valid_key = linkEncryptor.get_valid_key(key)
         convert_content = binascii.unhexlify(data["d"])
-        decrypted_content = linkEncryptor.decrypt_aes(
-            convert_content, valid_key["encoded_key"]
-        )
+        decrypted_content = {
+            "content": linkEncryptor.decrypt_aes(
+                convert_content, valid_key["encoded_key"]
+            ),
+            "expired_at": data["e"],
+        }
 
+        print(decrypted_content)
         return "SUCCESS", 200, decrypted_content
 
     except Exception as err:

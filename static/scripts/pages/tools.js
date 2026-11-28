@@ -565,6 +565,7 @@ regenerateBtn.addEventListener("click", () => {
 function encryptorSendFile(
     uploadAPI,
     fileInput,
+    keySelector,
     keyInput,
     progressIndicator,
     resultFile,
@@ -573,7 +574,7 @@ function encryptorSendFile(
     hideSupportText(keyInput);
 
     // Check file and key input
-    if (!fileInput.files || !keyInput.value) return;
+    if (!fileInput.files) return;
 
     const circularProgress = progressIndicator.querySelector(
         "md-circular-progress",
@@ -582,8 +583,25 @@ function encryptorSendFile(
     // Clean up previous blob URL if the user is processing a new file and hide download button during process
     clearResultFileInfo(resultFile);
 
+    // Set encryption key
     const formData = new FormData();
-    formData.append("key", keyInput.value);
+
+    if (keySelector.value === "current") {
+        let currentEncryptionKey = sessionStorage.getItem("encryption_key");
+
+        if (currentEncryptionKey) {
+            currentEncryptionKey = JSON.parse(currentEncryptionKey);
+
+            formData.append("key", currentEncryptionKey.key);
+        } else {
+            showAlert(
+                "Something went wrong",
+                "No global encryption key has been set. Please configure it in the Global Encryption Key menu.",
+            );
+        }
+    } else {
+        formData.append("key", keyInput.value);
+    }
 
     // Proceed multiple file
     Array.from(fileInput.files).forEach((file) => {
@@ -653,13 +671,17 @@ function encryptorSendFile(
                         "An unknown error occurred. Please try again";
 
                     if (responseJson.status === "INCORRECT_KEY") {
-                        showSupportText(keyInput, errorMessage);
+                        if (keySelector.value === "current") {
+                            showAlert("Failed to process file", errorMessage);
+                        } else {
+                            showSupportText(keyInput, errorMessage);
+                        }
                     } else {
-                        showAlert("Unable to process file", errorMessage);
+                        showAlert("Failed to process file", errorMessage);
                     }
                 } catch (e) {
                     showAlert(
-                        "Unable to process file",
+                        "Failed to process file",
                         "Failed to process response from server. Please try again.",
                     );
                 }
@@ -797,6 +819,23 @@ encryptorDropZone.addEventListener("drop", (e) => {
     }
 });
 
+// Key selector handling
+encryptorFileForm.encryptor_key_selector.addEventListener("change", () => {
+    const fileEncryptKey = encryptorFileForm.encryptor_key_selector.value;
+    const encryptKeyContainer = document.getElementById(
+        "encrypt-key-container",
+    );
+    const encryptKeyField = encryptorFileForm.encrypt_key;
+
+    if (fileEncryptKey === "current") {
+        encryptKeyContainer.classList.add("hidden");
+        encryptKeyField.required = false;
+    } else {
+        encryptKeyContainer.classList.remove("hidden");
+        encryptKeyField.required = true;
+    }
+});
+
 // File Encryption process
 encryptorFileForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -807,6 +846,7 @@ encryptorFileForm.addEventListener("submit", (event) => {
         encryptorSendFile(
             fileEncryptAPI,
             encryptorFileInput,
+            encryptorFileForm.encryptor_key_selector,
             encryptorFileForm.encrypt_key,
             encryptorProgressIndicator,
             encryptorResultContainer,
@@ -931,6 +971,23 @@ decryptorDropZone.addEventListener("drop", (e) => {
     }
 });
 
+// Key selector handling
+decryptorFileForm.decryptor_key_selector.addEventListener("change", () => {
+    const fileDecryptKey = decryptorFileForm.decryptor_key_selector.value;
+    const decryptKeyContainer = document.getElementById(
+        "decrypt-key-container",
+    );
+    const decryptKeyField = decryptorFileForm.decrypt_key;
+
+    if (fileDecryptKey === "current") {
+        decryptKeyContainer.classList.add("hidden");
+        decryptKeyField.required = false;
+    } else {
+        decryptKeyContainer.classList.remove("hidden");
+        decryptKeyField.required = true;
+    }
+});
+
 // File Decryption process
 decryptorFileForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -941,6 +998,7 @@ decryptorFileForm.addEventListener("submit", (event) => {
         encryptorSendFile(
             fileDecryptAPI,
             decryptorFileInput,
+            decryptorFileForm.decryptor_key_selector,
             decryptorFileForm.decrypt_key,
             decryptorProgressIndicator,
             decryptorResultContainer,
@@ -1393,10 +1451,10 @@ function stegoEncode() {
                         responseJson.message ||
                         "An unknown error occurred. Please try again";
 
-                    showAlert("Unable to process file", errorMessage);
+                    showAlert("Failed to process file", errorMessage);
                 } catch (e) {
                     showAlert(
-                        "Unable to process file",
+                        "Failed to process file",
                         "Failed to process response from server. Please try again.",
                     );
                 }
@@ -1742,11 +1800,11 @@ function stegoDecode() {
                             responseJson.message ||
                             "An unknown error occurred. Please try again";
 
-                        showAlert("Unable to process file", errorMessage);
+                        showAlert("Failed to process file", errorMessage);
                     }
                 } catch (e) {
                     showAlert(
-                        "Unable to process file",
+                        "Failed to process file",
                         "Failed to process response from server. Please try again.",
                     );
                 }
