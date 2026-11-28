@@ -34,7 +34,9 @@ class StegoEncoder:
                 gc.collect()
 
         except Exception as e:
-            print(f"[{Fore.YELLOW}TMP CLEANUP{Style.RESET_ALL}] Failed to delete {path}: {e}")
+            print(
+                f"[{Fore.YELLOW}TMP CLEANUP{Style.RESET_ALL}] Failed to delete {path}: {e}"
+            )
 
     @staticmethod
     def prepare_payload(data_bytes: bytes, filename: str = "") -> bytes:
@@ -183,7 +185,9 @@ class StegoDecoder:
                 gc.collect()
 
         except Exception as e:
-            print(f"[{Fore.YELLOW}TMP CLEANUP{Style.RESET_ALL}] Failed to delete {path}: {e}")
+            print(
+                f"[{Fore.YELLOW}TMP CLEANUP{Style.RESET_ALL}] Failed to delete {path}: {e}"
+            )
 
     @classmethod
     def unpack_payload(cls, raw_payload: bytes) -> tuple[str, bytes]:

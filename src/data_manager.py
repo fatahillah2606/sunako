@@ -164,7 +164,9 @@ class UserManager:
             )
 
     # ========== update password ==========
-    def updateProfilePassword(self, current_password, new_password, retype_password, username):
+    def updateProfilePassword(
+        self, current_password, new_password, retype_password, username
+    ):
         try:
             # Get all keys made by user
             keyList = []
@@ -172,11 +174,19 @@ class UserManager:
             # Verify the old password first
             status, code, result = self.authenticate(username, current_password)
             if code != 200:
-                return "INCORRECT_PASSWORD", 403, "Incorrect password. Please try again."
+                return (
+                    "INCORRECT_PASSWORD",
+                    403,
+                    "Incorrect password. Please try again.",
+                )
 
             # Check if password match
             if new_password != retype_password:
-                return "PASSWORDS_DO_NOT_MATCH", 403, "The passwords do not match, please try again."
+                return (
+                    "PASSWORDS_DO_NOT_MATCH",
+                    403,
+                    "The passwords do not match, please try again.",
+                )
 
             # Now proceed to update the password
             with sqlite3.connect(self.db_path) as conn:
@@ -232,7 +242,13 @@ class UserManager:
                         cursor = conn.cursor()
                         cursor.execute("PRAGMA foreign_keys = ON;")
                         cursor.execute(
-                            query, (encrypted_key, key_iv, eachKey["key_id"], result["user_id"])
+                            query,
+                            (
+                                encrypted_key,
+                                key_iv,
+                                eachKey["key_id"],
+                                result["user_id"],
+                            ),
                         )
 
                         conn.commit()
