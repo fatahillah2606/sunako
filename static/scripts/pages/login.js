@@ -59,3 +59,10 @@ loginForm.addEventListener("submit", (event) => {
         login(loginForm);
     }
 });
+
+// ========== Trigger login on "enter" key pressed ==========
+loginForm.password.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") {
+        loginForm.requestSubmit();
+    }
+});

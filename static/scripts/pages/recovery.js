@@ -124,3 +124,16 @@ duplicateAction.addEventListener("submit", (event) => {
         decryptAndRecover(recoveryForm, duplicateAction);
     }
 });
+
+// ========== Trigger form submit on "enter" key pressed ==========
+recoveryForm.password.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") {
+        recoveryForm.requestSubmit();
+    }
+});
+
+duplicateAction.username.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") {
+        duplicateAction.requestSubmit();
+    }
+});
