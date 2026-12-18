@@ -132,3 +132,10 @@ registerForm.addEventListener("submit", (event) => {
         }
     }
 });
+
+// ========== Trigger register on "enter" key pressed ==========
+registerForm.retype_password.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") {
+        registerForm.requestSubmit();
+    }
+});
